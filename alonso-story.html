@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Фернандо Алонсо — Двукратный чемпион мира</title>
+<style>
+  :root{
+    --red:#ff1a14;
+    --gold:#ffd34d;
+    --navy:#0b1020;
+    --navy2:#121a33;
+    --steel:#8a93a8;
+    --ink:#f3f6ff;
+    /* theme vars (overridden per scene) */
+    --accent:#ffd34d;
+    --bg1:#1a2348;
+    --bg2:#04060e;
+    --glow:rgba(255,211,77,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+    background:#000;color:var(--ink);overflow:hidden;
+    transition:background .8s ease;
+  }
+  #stage{
+    position:relative;width:100vw;height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(130% 130% at 50% -15%,var(--bg1) 0%,#05070f 55%,var(--bg2) 100%);
+    transition:background .8s ease;
+  }
+  /* vignette for contrast */
+  #stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.65) 100%);
+    z-index:2}
+  /* film grain */
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.06;z-index:3;mix-blend-mode:overlay;
+    background-image:repeating-radial-gradient(circle at 0 0,#fff 0 1px,transparent 1px 3px);
+    background-size:3px 3px;animation:grain 1.2s steps(3) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-2px,1px)}66%{transform:translate(1px,-2px)}}
+
+  /* Moving track background */
+  .track-bg{position:absolute;left:0;right:0;bottom:0;height:30%;
+    background:repeating-linear-gradient(90deg,#1c1c1c 0 46px,#0f0f0f 46px 92px);
+    opacity:.5;transform:translateX(0);animation:scrollTrack 5s linear infinite;
+    border-top:2px dashed rgba(255,255,255,.16);z-index:0}
+  .track-bg::after{content:"";position:absolute;left:0;right:0;top:0;height:7px;
+    background:repeating-linear-gradient(90deg,var(--accent) 0 26px,#000 26px 52px);opacity:.7}
+  @keyframes scrollTrack{from{background-position:0 0}to{background-position:-184px 0}}
+
+  /* crowd silhouette */
+  .crowd{position:absolute;left:0;right:0;bottom:30%;height:46px;z-index:0;opacity:.5;
+    background:repeating-radial-gradient(circle at 12px 46px,#000 0 9px,transparent 9px 24px);
+    background-size:24px 24px;filter:blur(.4px)}
+  .crowd::before{content:"";position:absolute;inset:0;
+    background:linear-gradient(0deg,rgba(0,0,0,.9),transparent)}
+
+  .scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    opacity:0;transition:opacity .9s ease;pointer-events:none;padding:5vh 5vw;z-index:4}
+  .scene.active{opacity:1;pointer-events:auto}
+
+  .card{max-width:920px;width:100%;
+    background:linear-gradient(180deg,rgba(10,14,28,.96),rgba(4,6,14,.97));
+    border:1px solid rgba(255,255,255,.10);border-radius:22px;padding:40px 46px;
+    box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 0 1px var(--glow) inset,0 0 60px -20px var(--glow);
+    position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;top:-45%;right:-18%;width:360px;height:360px;
+    background:radial-gradient(circle,var(--glow),transparent 70%);filter:blur(8px);
+    animation:drift 9s ease-in-out infinite}
+  @keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-30px,20px) scale(1.15)}}
+
+  .kicker{color:var(--accent);font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px;
+    text-shadow:0 0 18px var(--glow)}
+  h1{font-size:clamp(30px,4.8vw,56px);line-height:1.02;margin:12px 0 6px;font-weight:900;
+    text-shadow:0 4px 30px rgba(0,0,0,.6);letter-spacing:-.5px}
+  h2{font-size:clamp(25px,3.8vw,42px);line-height:1.06;margin:10px 0;font-weight:900;
+    text-shadow:0 4px 30px rgba(0,0,0,.6)}
+  .lead{color:#d7deef;font-size:clamp(15px,1.65vw,19px);line-height:1.62;margin-top:14px;max-width:64ch;
+    text-shadow:0 1px 12px rgba(0,0,0,.4)}
+  .lead b{color:var(--gold)}
+  .tag-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .tag{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);
+    padding:7px 14px;border-radius:999px;font-size:13px;color:#dbe2f1;
+    box-shadow:0 0 0 0 var(--glow);transition:.3s}
+  .tag b{color:var(--accent);text-shadow:0 0 12px var(--glow)}
+
+  .scene.active .anim{animation:fadeUp .8s ease both}
+  .scene.active .anim.d1{animation-delay:.12s}
+  .scene.active .anim.d2{animation-delay:.26s}
+  .scene.active .anim.d3{animation-delay:.40s}
+  .scene.active .anim.d4{animation-delay:.54s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+  /* Hero */
+  .hero-wrap{text-align:center}
+  .trophees{display:flex;gap:28px;justify-content:center;margin:16px 0 4px}
+  .trophy{width:96px;height:158px;position:relative;animation:bob 3s ease-in-out infinite;
+    filter:drop-shadow(0 14px 20px rgba(0,0,0,.6))}
+  .trophy:nth-child(2){animation-delay:.6s}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-14px) rotate(1deg)}}
+  .trophy .shine{animation:shine 2.4s ease-in-out infinite}
+  @keyframes shine{0%,100%{opacity:.35}50%{opacity:1}}
+
+  /* detailed F1 car */
+  .arena{position:relative;height:190px;margin:22px 0 6px;border-radius:16px;
+    background:linear-gradient(180deg,#0c1428,#070b18);border:1px solid rgba(255,255,255,.10);overflow:hidden;
+    box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
+  .arena .lane{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.10)}
+  .arena .lane.l1{top:34%}.arena .lane.l2{top:60%}.arena .lane.l3{top:84%}
+  .car{position:absolute;top:18%;width:170px;height:auto;
+    filter:drop-shadow(0 8px 12px rgba(0,0,0,.6))}
+  .car svg{width:100%;height:auto;display:block}
+  /* speed streaks behind car */
+  .car .streaks{position:absolute;top:42%;right:96%;width:140px;height:10px;overflow:hidden}
+  .car .streaks i{position:absolute;height:3px;background:linear-gradient(90deg,transparent,var(--accent));
+    border-radius:2px;animation:streak 0.5s linear infinite}
+  .car .streaks i:nth-child(1){top:0;width:60px;animation-delay:0s}
+  .car .streaks i:nth-child(2){top:4px;width:90px;animation-delay:.15s}
+  .car .streaks i:nth-child(3){top:8px;width:50px;animation-delay:.3s}
+  @keyframes streak{from{left:100%;opacity:0}20%{opacity:1}to{left:-100%;opacity:0}}
+  .car .plate{position:absolute;top:-26px;left:50%;transform:translateX(-50%);
+    font-size:12px;font-weight:800;background:rgba(0,0,0,.7);padding:3px 10px;border-radius:7px;white-space:nowrap;
+    border:1px solid rgba(255,255,255,.2)}
+  .car.c2{top:44%}.car.c3{top:70%}
+  /* battle animations */
+  .race .car.c1{animation:lead 5s ease-in-out forwards}
+  .race .car.c2{animation:chase 5s ease-in-out forwards}
+  @keyframes lead{0%{left:-22%}40%{left:14%}70%{left:44%}100%{left:74%}}
+  @keyframes chase{0%{left:-28%}40%{left:6%}70%{left:36%}100%{left:58%}}
+  .race2 .car.c1{animation:lead2 5s ease-in-out forwards}
+  .race2 .car.c2{animation:chase2 5s ease-in-out forwards}
+  @keyframes lead2{0%{left:-22%}100%{left:76%}}
+  @keyframes chase2{0%{left:-28%}60%{left:26%}100%{left:60%}}
+  .race3 .car.c1{animation:r3a 6s ease-in-out forwards}
+  .race3 .car.c2{animation:r3b 6s ease-in-out forwards}
+  .race3 .car.c3{animation:r3c 6s ease-in-out forwards}
+  @keyframes r3a{0%{left:-22%}50%{left:24%}100%{left:54%}}
+  @keyframes r3b{0%{left:-28%}50%{left:18%}100%{left:48%}}
+  @keyframes r3c{0%{left:-32%}55%{left:34%}100%{left:78%}}
+  .smoke{position:absolute;inset:0;background:radial-gradient(circle at 18% 50%,rgba(255,255,255,.06),transparent 42%);pointer-events:none}
+
+  /* banners */
+  .shout{position:absolute;font-weight:900;font-style:italic;color:#fff;
+    text-shadow:0 0 24px var(--glow),0 3px 0 rgba(0,0,0,.6);pointer-events:none;z-index:6;
+    padding:6px 18px;border-radius:14px;background:rgba(0,0,0,.42);
+    border:2px solid rgba(255,255,255,.22);backdrop-filter:blur(3px);white-space:nowrap}
+  .toma{top:8.5vh;right:4vw;font-size:clamp(26px,5vw,60px);color:var(--accent);transform:rotate(-7deg);animation:pop 1s ease both}
+  .campeon{top:8.5vh;left:4vw;font-size:clamp(20px,3.6vw,44px);transform:rotate(-6deg);animation:pop 1s .2s ease both}
+  @keyframes pop{0%{transform:scale(.4) rotate(-8deg);opacity:0}60%{transform:scale(1.15) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg);opacity:1}}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+  .stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:14px;
+    padding:16px 14px;text-align:center;box-shadow:0 0 30px -14px var(--glow)}
+  .stat .num{font-size:30px;font-weight:900;color:var(--accent);text-shadow:0 0 18px var(--glow)}
+  .stat .lbl{font-size:12px;color:#aeb7cc;margin-top:4px;line-height:1.3}
+
+  .timeline{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+  .tl{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:12px;
+    padding:12px 14px;min-width:120px;flex:1;box-shadow:0 0 24px -16px var(--glow)}
+  .tl .y{color:var(--red);font-weight:900;text-shadow:0 0 14px rgba(255,26,20,.5)}
+  .tl .t{font-size:13px;color:#d3daec;margin-top:3px;line-height:1.35}
+
+  /* confetti */
+  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;opacity:0;transition:opacity .5s}
+  .confetti.on{opacity:1}
+  .confetti i{position:absolute;top:-20px;width:9px;height:14px;opacity:.9;
+    animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  /* cinematic letterbox + subtitles */
+  .letterbox{position:absolute;left:0;right:0;height:7vh;background:#000;z-index:7;pointer-events:none}
+  .letterbox.top{top:0;box-shadow:0 8px 30px rgba(0,0,0,.7)}
+  .letterbox.bottom{bottom:0;box-shadow:0 -8px 30px rgba(0,0,0,.7)}
+  .subs{position:absolute;left:50%;transform:translateX(-50%);bottom:11vh;z-index:8;
+    max-width:min(900px,92vw);text-align:center;
+    background:linear-gradient(180deg,rgba(0,0,0,.0),rgba(0,0,0,.72) 30%);
+    padding:18px 24px 8px;border-radius:10px;
+    font-size:clamp(15px,1.9vw,21px);line-height:1.45;color:#fff;font-weight:500;
+    text-shadow:0 2px 12px rgba(0,0,0,.9);min-height:1.45em;letter-spacing:.2px}
+  .subs .cur{display:inline-block;width:.55ch;background:#fff;margin-left:1px;
+    animation:blink .7s steps(1) infinite;vertical-align:-2px}
+  @keyframes blink{50%{opacity:0}}
+  /* controls */
+  .controls{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;align-items:center;gap:12px;z-index:9}
+  .btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;
+    width:46px;height:46px;border-radius:50%;font-size:18px;cursor:pointer;display:grid;place-items:center;transition:.2s}
+  .btn:hover{background:var(--red);border-color:var(--red);box-shadow:0 0 24px -4px var(--red)}
+  .dots{display:flex;gap:9px}
+  .dot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.22);cursor:pointer;transition:.25s}
+  .dot.active{background:var(--accent);width:32px;border-radius:6px;box-shadow:0 0 16px var(--glow)}
+  .progress{position:absolute;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,.08);z-index:9}
+  .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--accent));transition:width .25s linear}
+  .scene-name{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.22em;
+    text-transform:uppercase;color:rgba(255,255,255,.55);z-index:8}
+  .music-label{position:absolute;top:16px;left:18px;z-index:8;font-size:12px;color:rgba(255,255,255,.7);
+    background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;
+    max-width:46vw;backdrop-filter:blur(4px)}
+  .playhint{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);font-size:12px;color:rgba(255,255,255,.45);z-index:8}
+
+  @media(max-width:640px){
+    .card{padding:26px 20px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .trophy{width:74px;height:124px}
+    .music-label{font-size:10px;max-width:60vw}
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grain"></div>
+  <div class="track-bg"></div>
+  <div class="crowd"></div>
+  <div class="confetti" id="confetti"></div>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="scene-name" id="sceneName">Титул</div>
+  <div class="music-label" id="musicLabel">🎵 Звук выключен — нажмите «Звук»</div>
+
+  <!-- SCENE 0: HERO -->
+  <section class="scene active" data-name="Легенда" data-theme="hero">
+    <div class="card hero-wrap">
+      <div class="kicker anim">История чемпиона</div>
+      <h1 class="anim d1">Фернандо Алонсо</h1>
+      <h2 class="anim d2" style="color:var(--accent)">Двукратный чемпион мира Формулы-1</h2>
+      <div class="trophees anim d3">
+        <div class="trophy"><svg viewBox="0 0 90 150"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c0"/><stop offset="1" stop-color="#d99a1c"/></linearGradient></defs>
+          <path d="M30 10 h30 v10 q15 4 15 22 q0 18 -22 18 h-16 q-22 0 -22 -18 q0 -18 15 -22 z" fill="url(#g1)" class="shine"/>
+          <rect x="40" y="58" width="10" height="40" fill="url(#g1)"/><rect x="22" y="96" width="46" height="12" rx="3" fill="url(#g1)"/><rect x="16" y="108" width="58" height="10" rx="3" fill="#7a5a12"/>
+          <text x="45" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#7a5a12">1</text></svg></div>
+        <div class="trophy"><svg viewBox="0 0 90 150"><defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c0"/><stop offset="1" stop-color="#d99a1c"/></linearGradient></defs>
+          <path d="M30 10 h30 v10 q15 4 15 22 q0 18 -22 18 h-16 q-22 0 -22 -18 q0 -18 15 -22 z" fill="url(#g2)" class="shine"/>
+          <rect x="40" y="58" width="10" height="40" fill="url(#g2)"/><rect x="22" y="96" width="46" height="12" rx="3" fill="url(#g2)"/><rect x="16" y="108" width="58" height="10" rx="3" fill="#7a5a12"/>
+          <text x="45" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#7a5a12">2</text></svg></div>
+      </div>
+      <div class="lead anim d4" style="margin:0 auto">Как парень из Овьедо обошёл Михаэля Шумахера, отобрал титул у Кими Райкконена — и до сих пор гонится за третьим.</div>
+      <div class="tag-row anim d4" style="justify-content:center">
+        <span class="tag">Чемпион <b>2005</b></span><span class="tag">Чемпион <b>2006</b></span><span class="tag">Самый молодой на тот момент</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 1: CHILDHOOD -->
+  <section class="scene" data-name="Детство" data-theme="child">
+    <div class="card">
+      <div class="kicker anim">1981 — Овьедо, Испания</div>
+      <h2 class="anim d1">Мальчик, который родился в шлеме</h2>
+      <div class="lead anim d2">Фернандо родился 29 июля 1981-го. Отец, любитель картинга, собрал первый карт своими руками, когда сыну было <b>3 года</b>. Маленький «Эль Нано» рос в гараже, а не на площадке. К 1996-му он уже чемпион мира по картингу среди юниоров, а в 2001-м дебютировал в Формуле-1.</div>
+      <div class="arena kart-anim">
+        <div class="lane l1"></div>
+        <div class="car c1" style="top:30%;width:140px">
+          <div class="plate">Эль Нано, 3 года</div>
+          <svg viewBox="0 0 200 70">
+            <rect x="6" y="14" width="26" height="6" rx="2" fill="#222"/><rect x="14" y="20" width="6" height="16" fill="#222"/>
+            <path d="M30 34 Q60 14 110 16 Q150 18 168 30 L172 36 Q160 44 120 44 L60 44 Q38 42 30 34Z" fill="#ff1a14"/>
+            <path d="M70 40 Q110 40 140 38 L138 46 L74 46 Z" fill="#7a0f0c"/>
+            <path d="M168 30 L194 26 L194 34 L170 38 Z" fill="#222"/>
+            <ellipse cx="96" cy="22" rx="14" ry="7" fill="#111"/><circle cx="96" cy="20" r="6" fill="#e8edf7"/>
+            <circle cx="56" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/><circle cx="148" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/>
+            <circle cx="56" cy="50" r="5" fill="#777"/><circle cx="148" cy="50" r="5" fill="#777"/>
+            <text x="96" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">3</text>
+          </svg>
+        </div>
+      </div>
+      <div class="stats anim d3">
+        <div class="stat"><div class="num">3</div><div class="lbl">года — первый карт</div></div>
+        <div class="stat"><div class="num">1996</div><div class="lbl">чемпион мира kart</div></div>
+        <div class="stat"><div class="num">2001</div><div class="lbl">дебют в Формуле-1</div></div>
+        <div class="stat"><div class="num">22</div><div class="lbl">года — первая победа</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: 2005 beat Schumacher -->
+  <section class="scene" data-name="2005" data-theme="y2005">
+    <div class="shout toma">¡TOMA!</div>
+    <div class="card">
+      <div class="kicker anim">2005 — Renault</div>
+      <h2 class="anim d1">Как он победил Шумахера</h2>
+      <div class="lead anim d2">Михаэль Шумахер шёл за <b>восьмым</b> титулом и доминировал всё десятилетие. Алонсо в жёлто-чёрном Renault стал самым молодым чемпионом в истории (24 года и 58 дней) и прервал гегемонию Ferrari. Титул он взял досрочно в Бразилии, финишировав 3-м (Макларен — 1-2), и опередил Шумахера на 21 очко. На радио в Китае он пел «We Are The Champions».</div>
+      <div class="arena race">
+        <div class="lane l1"></div><div class="lane l2"></div>
+        <div class="car c1"><div class="plate">Алонсо · Renault #1</div>
+          <div class="streaks"><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 200 70">
+            <rect x="6" y="14" width="26" height="6" rx="2" fill="#222"/><rect x="14" y="20" width="6" height="16" fill="#222"/>
+            <path d="M30 34 Q60 14 110 16 Q150 18 168 30 L172 36 Q160 44 120 44 L60 44 Q38 42 30 34Z" fill="#ffd34d"/>
+            <path d="M70 40 Q110 40 140 38 L138 46 L74 46 Z" fill="#1a1a1a"/>
+            <path d="M168 30 L194 26 L194 34 L170 38 Z" fill="#222"/>
+            <ellipse cx="96" cy="22" rx="14" ry="7" fill="#111"/><circle cx="96" cy="20" r="6" fill="#e8edf7"/>
+            <circle cx="56" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/><circle cx="148" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/>
+            <circle cx="56" cy="50" r="5" fill="#777"/><circle cx="148" cy="50" r="5" fill="#777"/>
+            <text x="96" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#111">1</text>
+          </svg></div>
+        <div class="car c2"><div class="plate">Шумахер · Ferrari #2</div>
+          <div class="streaks"><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 200 70">
+            <rect x="6" y="14" width="26" height="6" rx="2" fill="#222"/><rect x="14" y="20" width="6" height="16" fill="#222"/>
+            <path d="M30 34 Q60 14 110 16 Q150 18 168 30 L172 36 Q160 44 120 44 L60 44 Q38 42 30 34Z" fill="#e10600"/>
+            <path d="M70 40 Q110 40 140 38 L138 46 L74 46 Z" fill="#7a0f0c"/>
+            <path d="M168 30 L194 26 L194 34 L170 38 Z" fill="#222"/>
+            <ellipse cx="96" cy="22" rx="14" ry="7" fill="#111"/><circle cx="96" cy="20" r="6" fill="#e8edf7"/>
+            <circle cx="56" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/><circle cx="148" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/>
+            <circle cx="56" cy="50" r="5" fill="#777"/><circle cx="148" cy="50" r="5" fill="#777"/>
+            <text x="96" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">2</text>
+          </svg></div>
+        <div class="smoke"></div>
+      </div>
+      <div class="tag-row anim d3">
+        <span class="tag">Титул досрочно в <b>Бразилии</b></span><span class="tag">+21 очко до Шумахера</span><span class="tag">24 г. 58 дн.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: 2006 defended -->
+  <section class="scene" data-name="2006" data-theme="y2006">
+    <div class="shout campeon">¡Campeón!</div>
+    <div class="card">
+      <div class="kicker anim">2006 — Renault</div>
+      <h2 class="anim d1">Защита титула и конец эпохи</h2>
+      <div class="lead anim d2">Шумахер не сдавался — выиграл больше гонок за сезон, но Алонсо был стабильнее. В Судзуке он досрочно взял второй титул подряд, когда у Шумахера на последних кругах взорвался мотор. Этот год стал последним для Михаэля в той «первой» карьере — Алонсо закрыл великую эру Ferrari.</div>
+      <div class="arena race2">
+        <div class="lane l1"></div><div class="lane l2"></div>
+        <div class="car c1"><div class="plate">Алонсо · Renault #1</div>
+          <div class="streaks"><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 200 70">
+            <rect x="6" y="14" width="26" height="6" rx="2" fill="#222"/><rect x="14" y="20" width="6" height="16" fill="#222"/>
+            <path d="M30 34 Q60 14 110 16 Q150 18 168 30 L172 36 Q160 44 120 44 L60 44 Q38 42 30 34Z" fill="#ffd34d"/>
+            <path d="M70 40 Q110 40 140 38 L138 46 L74 46 Z" fill="#1a1a1a"/>
+            <path d="M168 30 L194 26 L194 34 L170 38 Z" fill="#222"/>
+            <ellipse cx="96" cy="22" rx="14" ry="7" fill="#111"/><circle cx="96" cy="20" r="6" fill="#e8edf7"/>
+            <circle cx="56" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/><circle cx="148" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/>
+            <circle cx="56" cy="50" r="5" fill="#777"/><circle cx="148" cy="50" r="5" fill="#777"/>
+            <text x="96" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#111">1</text>
+          </svg></div>
+        <div class="car c2"><div class="plate">Шумахер · Ferrari #2</div>
+          <div class="streaks"><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 200 70">
+            <rect x="6" y="14" width="26" height="6" rx="2" fill="#222"/><rect x="14" y="20" width="6" height="16" fill="#222"/>
+            <path d="M30 34 Q60 14 110 16 Q150 18 168 30 L172 36 Q160 44 120 44 L60 44 Q38 42 30 34Z" fill="#e10600"/>
+            <path d="M70 40 Q110 40 140 38 L138 46 L74 46 Z" fill="#7a0f0c"/>
+            <path d="M168 30 L194 26 L194 34 L170 38 Z" fill="#222"/>
+            <ellipse cx="96" cy="22" rx="14" ry="7" fill="#111"/><circle cx="96" cy="20" r="6" fill="#e8edf7"/>
+            <circle cx="56" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/><circle cx="148" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/>
+            <circle cx="56" cy="50" r="5" fill="#777"/><circle cx="148" cy="50" r="5" fill="#777"/>
+            <text x="96" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">2</text>
+          </svg></div>
+        <div class="smoke"></div>
+      </div>
+      <div class="tag-row anim d3">
+        <span class="tag">2-й титул подряд</span><span class="tag">Победа в <b>Судзуке</b></span><span class="tag">Финиш эры Шумахера</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: 2007 Kimi -->
+  <section class="scene" data-name="2007" data-theme="y2007">
+    <div class="card">
+      <div class="kicker anim">2007 — McLaren</div>
+      <h2 class="anim d1">Кими Райкконен: тот, кто украл титул</h2>
+      <div class="lead anim d2">Алонсо ушёл в McLaren, но сезон превратился в хаос — борьба с напарником Хэмилтоном и шпионаж-скандал. В финале в Бразилии всё решила одна гонка: Кими выиграл, Алонсо остался третьим. Райкконен стал чемпионом, опередив Алонсо и Хэмилтона всего на <b>1 очко</b>. Титул ускользнул в последнем повороте.</div>
+      <div class="arena race3">
+        <div class="lane l1"></div><div class="lane l2"></div><div class="lane l3"></div>
+        <div class="car c1"><div class="plate">Алонсо · McLaren #1</div>
+          <div class="streaks"><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 200 70">
+            <rect x="6" y="14" width="26" height="6" rx="2" fill="#222"/><rect x="14" y="20" width="6" height="16" fill="#222"/>
+            <path d="M30 34 Q60 14 110 16 Q150 18 168 30 L172 36 Q160 44 120 44 L60 44 Q38 42 30 34Z" fill="#ffd34d"/>
+            <path d="M70 40 Q110 40 140 38 L138 46 L74 46 Z" fill="#1a1a1a"/>
+            <path d="M168 30 L194 26 L194 34 L170 38 Z" fill="#222"/>
+            <ellipse cx="96" cy="22" rx="14" ry="7" fill="#111"/><circle cx="96" cy="20" r="6" fill="#e8edf7"/>
+            <circle cx="56" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/><circle cx="148" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/>
+            <circle cx="56" cy="50" r="5" fill="#777"/><circle cx="148" cy="50" r="5" fill="#777"/>
+            <text x="96" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#111">1</text>
+          </svg></div>
+        <div class="car c2"><div class="plate">Хэмилтон · McLaren #2</div>
+          <div class="streaks"><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 200 70">
+            <rect x="6" y="14" width="26" height="6" rx="2" fill="#222"/><rect x="14" y="20" width="6" height="16" fill="#222"/>
+            <path d="M30 34 Q60 14 110 16 Q150 18 168 30 L172 36 Q160 44 120 44 L60 44 Q38 42 30 34Z" fill="#cfd3da"/>
+            <path d="M70 40 Q110 40 140 38 L138 46 L74 46 Z" fill="#3a3f47"/>
+            <path d="M168 30 L194 26 L194 34 L170 38 Z" fill="#222"/>
+            <ellipse cx="96" cy="22" rx="14" ry="7" fill="#111"/><circle cx="96" cy="20" r="6" fill="#e8edf7"/>
+            <circle cx="56" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/><circle cx="148" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/>
+            <circle cx="56" cy="50" r="5" fill="#777"/><circle cx="148" cy="50" r="5" fill="#777"/>
+            <text x="96" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#111">2</text>
+          </svg></div>
+        <div class="car c3"><div class="plate">Райкконен · Ferrari #3</div>
+          <div class="streaks"><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 200 70">
+            <rect x="6" y="14" width="26" height="6" rx="2" fill="#222"/><rect x="14" y="20" width="6" height="16" fill="#222"/>
+            <path d="M30 34 Q60 14 110 16 Q150 18 168 30 L172 36 Q160 44 120 44 L60 44 Q38 42 30 34Z" fill="#e10600"/>
+            <path d="M70 40 Q110 40 140 38 L138 46 L74 46 Z" fill="#7a0f0c"/>
+            <path d="M168 30 L194 26 L194 34 L170 38 Z" fill="#222"/>
+            <ellipse cx="96" cy="22" rx="14" ry="7" fill="#111"/><circle cx="96" cy="20" r="6" fill="#e8edf7"/>
+            <circle cx="56" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/><circle cx="148" cy="50" r="14" fill="#0a0a0a" stroke="#333" stroke-width="3"/>
+            <circle cx="56" cy="50" r="5" fill="#777"/><circle cx="148" cy="50" r="5" fill="#777"/>
+            <text x="96" y="40" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">3</text>
+          </svg></div>
+        <div class="smoke"></div>
+      </div>
+      <div class="tag-row anim d3">
+        <span class="tag">Финал в <b>Бразилии</b></span><span class="tag">Райкконен +1 очко</span><span class="tag">Алонсо — 3-е место</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: attempts -->
+  <section class="scene" data-name="Попытки" data-theme="attempts">
+    <div class="card">
+      <div class="kicker anim">2010 — 2023</div>
+      <h2 class="anim d1">Охота за третьим титулом</h2>
+      <div class="lead anim d2">В Ferrari (2010–2014) Алонсо был близок как никогда: в 2010 и 2012 он уступил Феттелю лишь в последних гонках (в 2012 — всего 3 очка!). Машины уступали соперникам, но он выжимал из них максимум. После ухода и возвращения он продолжил гоняться за Aston Martin — доказывая, что страсть не стареет.</div>
+      <div class="timeline anim d3">
+        <div class="tl"><div class="y">2010</div><div class="t">Ferrari · −4 до Феттеля</div></div>
+        <div class="tl"><div class="y">2012</div><div class="t">Ferrari · −3 до Феттеля</div></div>
+        <div class="tl"><div class="y">2018</div><div class="t">Уходит из Ф1</div></div>
+        <div class="tl"><div class="y">2021+</div><div class="t">Возвращение · Aston Martin</div></div>
+      </div>
+      <div class="tag-row anim d4">
+        <span class="tag">2 титула</span><span class="tag">100+ подиумов</span><span class="tag">Гонщик, который не сдался</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 6: finale -->
+  <section class="scene" data-name="Наследие" data-theme="legacy">
+    <div class="card hero-wrap">
+      <div class="kicker anim">Наследие</div>
+      <h2 class="anim d1">Два титула — и одна нескончаемая гонка</h2>
+      <div class="trophees anim d2">
+        <div class="trophy"><svg viewBox="0 0 90 150"><path d="M30 10 h30 v10 q15 4 15 22 q0 18 -22 18 h-16 q-22 0 -22 -18 q0 -18 15 -22 z" fill="#ffd34d" class="shine"/><rect x="40" y="58" width="10" height="40" fill="#ffd34d"/><rect x="22" y="96" width="46" height="12" rx="3" fill="#ffd34d"/><rect x="16" y="108" width="58" height="10" rx="3" fill="#7a5a12"/><text x="45" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#7a5a12">05</text></svg></div>
+        <div class="trophy"><svg viewBox="0 0 90 150"><path d="M30 10 h30 v10 q15 4 15 22 q0 18 -22 18 h-16 q-22 0 -22 -18 q0 -18 15 -22 z" fill="#ffd34d" class="shine"/><rect x="40" y="58" width="10" height="40" fill="#ffd34d"/><rect x="22" y="96" width="46" height="12" rx="3" fill="#ffd34d"/><rect x="16" y="108" width="58" height="10" rx="3" fill="#7a5a12"/><text x="45" y="36" text-anchor="middle" font-size="22" font-weight="800" fill="#7a5a12">06</text></svg></div>
+      </div>
+      <div class="lead anim d3" style="margin:0 auto">Алонсо вошёл в историю как гонщик, остановивший Шумахера и переживший Райкконена. Третий титул ещё не взят — но пока он в кокпите, гонка продолжается.</div>
+    </div>
+  </section>
+
+  <div class="letterbox top"></div>
+  <div class="letterbox bottom"></div>
+  <div class="subs" id="subs"></div>
+  <div class="playhint" id="hint">Автопрокрутка · ◀ ▶ · точки · Пробел — пауза</div>
+  <div class="controls">
+    <button class="btn" id="prev" aria-label="Назад">◀</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="next" aria-label="Вперёд">▶</button>
+    <button class="btn" id="play" aria-label="Пауза">⏸</button>
+    <button class="btn" id="sound" aria-label="Звук">🔇</button>
+  </div>
+</div>
+
+<script>
+/* ---------- THEMES (per-era color grading) ---------- */
+const THEMES = {
+  hero:   {accent:'#ffd34d', bg1:'#1a2348', bg2:'#04060e', glow:'rgba(255,211,77,.35)'},
+  child:  {accent:'#ffb347', bg1:'#3a2410', bg2:'#0a0602', glow:'rgba(255,179,71,.30)'},
+  y2005:  {accent:'#ffe14d', bg1:'#13265e', bg2:'#04060e', glow:'rgba(255,225,77,.40)'},
+  y2006:  {accent:'#ff3b30', bg1:'#3a0d0d', bg2:'#0a0202', glow:'rgba(255,59,48,.40)'},
+  y2007:  {accent:'#5fd0ff', bg1:'#102030', bg2:'#02060c', glow:'rgba(95,208,255,.38)'},
+  attempts:{accent:'#ff4538', bg1:'#2a0a0a', bg2:'#080202', glow:'rgba(255,69,56,.34)'},
+  legacy: {accent:'#ffd34d', bg1:'#1a2348', bg2:'#04060e', glow:'rgba(255,211,77,.35)'}
+};
+const MUSIC_LABELS = {
+  hero:'🎵 Легенда · триумфальный гимн',
+  child:'🎵 Детство · мелодия Овьедо',
+  y2005:'🎵 2005 · испанский евро-поп (эпоха подиумных песен гонщиков)',
+  y2006:'🎵 2006 · триумфальный драйв',
+  y2007:'🎵 2007 · холодный techno McLaren',
+  attempts:'🎵 2010-е · драма Ferrari',
+  legacy:'🎵 Наследие · финальный аккорд'
+};
+const CONFETTI_SCENES = [0,2,3,6];
+
+/* ---------- SCENE ENGINE ---------- */
+const scenes = Array.from(document.querySelectorAll('.scene'));
+const bar = document.getElementById('bar');
+const dotsWrap = document.getElementById('dots');
+const sceneName = document.getElementById('sceneName');
+const musicLabel = document.getElementById('musicLabel');
+const hint = document.getElementById('hint');
+const stage = document.getElementById('stage');
+const confetti = document.getElementById('confetti');
+let idx = 0, timer = null, playing = true, DURATION = 9000;
+
+scenes.forEach((s,i)=>{
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.addEventListener('click',()=>go(i,true));
+  dotsWrap.appendChild(d);
+});
+const dots = Array.from(dotsWrap.children);
+
+function applyTheme(i){
+  const t = THEMES[scenes[i].dataset.theme] || THEMES.hero;
+  const r = document.documentElement.style;
+  r.setProperty('--accent', t.accent);
+  r.setProperty('--bg1', t.bg1);
+  r.setProperty('--bg2', t.bg2);
+  r.setProperty('--glow', t.glow);
+}
+function applyConfetti(i){
+  confetti.classList.toggle('on', CONFETTI_SCENES.includes(i));
+}
+function show(i){
+  scenes.forEach((s,k)=>s.classList.toggle('active',k===i));
+  dots.forEach((d,k)=>d.classList.toggle('active',k===i));
+  sceneName.textContent = scenes[i].dataset.name || '';
+  musicLabel.textContent = MUSIC_LABELS[scenes[i].dataset.theme] || '';
+  applyTheme(i); applyConfetti(i);
+  scenes[i].querySelectorAll('.arena').forEach(a=>{a.style.animation='none';void a.offsetWidth;a.style.animation='';});
+  idx = i;
+  if(audioReady) startMusicForScene(i);
+  startProgression(i);
+}
+function go(i, manual){
+  i = (i+scenes.length)%scenes.length;
+  show(i);
+}
+function tick(){
+  bar.style.transition='none'; bar.style.width='0%';
+  requestAnimationFrame(()=>{ bar.style.transition='width '+DURATION+'ms linear'; bar.style.width='100%'; });
+}
+function toggle(){
+  playing = !playing;
+  document.getElementById('play').textContent = playing?'⏸':'▶';
+  if(playing){ startProgression(idx); }
+  else { clearTimeout(timer); stopSpeech(); clearSubtitleTimers(); bar.style.transition='none'; }
+}
+document.getElementById('next').onclick = ()=>go(idx+1,true);
+document.getElementById('prev').onclick = ()=>go(idx-1,true);
+document.getElementById('play').onclick = toggle;
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')go(idx+1,true);
+  if(e.key==='ArrowLeft')go(idx-1,true);
+  if(e.key===' '){e.preventDefault();toggle();}
+});
+setTimeout(()=>{hint.style.opacity=0;}, 6000);
+
+/* ---------- SUBTITLES (film-style narration) ---------- */
+const SUBS = {
+  0:["Фернандо Алонсо — двукратный чемпион мира 2005 и 2006 годов.",
+     "Парень из маленького Овьедо, который обошёл величайших."],
+  1:["Всё началось в гараже: отец собрал карт, когда Фернандо было три года.",
+     "К 1996-му — чемпион мира по картингу, в 2001-м — дебют в Формуле-1."],
+  2:["2005-й. Шумахер шёл за восьмым титулом, но Алонсо его опередил.",
+     "Самый молодой чемпион в истории — титул взят досрочно в Бразилии."],
+  3:["2006-й. Алонсо защитил титул, обойдя Шумахера уже во второй раз.",
+     "В Судзуке мотор Ferrari взорвался — великая эра Шумахера закрыта."],
+  4:["2007-й. Переход в McLaren превратился в хаос с напарником Хэмилтоном.",
+     "В финале в Бразилии Кими Райкконен украл титул — всего на одно очко."],
+  5:["Почему не вышло в третий раз? В Ferrari машина уступала Red Bull.",
+     "2010 и 2012 — Алонсо уступил Феттелю лишь в последних гонках: на 4 и на 3 очка.",
+     "Но он не сдался — вернулся в Ф1 и гоняется за Aston Martin."],
+  6:["Два титула уже в истории. Третий ещё не взят — но гонка продолжается.",
+     "Фернандо Алонсо: гонщик, который остановил Шумахера."]
+};
+const subEl = document.getElementById('subs');
+let subTimer=null, typeTimer=null, subLine=0, subChar=0, subFull='';
+function typeLine(text){
+  clearInterval(typeTimer); subFull=text; subChar=0; subEl.innerHTML='';
+  typeTimer=setInterval(()=>{
+    subChar++;
+    if(subChar>=subFull.length){ clearInterval(typeTimer); subEl.textContent=subFull; }
+    else subEl.innerHTML = subFull.slice(0,subChar) + '<span class="cur"></span>';
+  }, 26);
+}
+function runSubs(i){
+  clearInterval(subTimer);
+  const lines = SUBS[i] || [''];
+  subLine=0; typeLine(lines[0]);
+  subTimer=setInterval(()=>{
+    subLine = (subLine+1)%lines.length;
+    typeLine(lines[subLine]);
+  }, 3200);
+}
+
+/* ---------- WEB AUDIO MUSIC ENGINE (synth per era) ---------- */
+const NOTES = {C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+function freq(name){
+  if(name==='-') return 0;
+  const m = name.match(/^([A-G]#?)(\d)$/);
+  const semis = NOTES[m[1]] + (parseInt(m[2])-4)*12 - 9;
+  return 440*Math.pow(2,semis/12);
+}
+function split(s){ return s.trim().split(/\s+/); }
+
+const TRACKS = [
+  { // 0 hero - C major triumphant
+    bpm:120, leadWave:'triangle', bassWave:'sawtooth', leadVol:.20, bassVol:.22,
+    lead:split("C4 E4 G4 E4 C4 E4 G4 E4 G4 E4 C4 E4 A4 G4 F4 E4"),
+    bass:split("C2 C2 C2 C2 G2 G2 G2 G2 A2 A2 A2 A2 F2 F2 F2 F2") },
+  { // 1 childhood - gentle C major
+    bpm:92, leadWave:'sine', bassWave:'sine', leadVol:.22, bassVol:.20,
+    lead:split("C4 E4 G4 - E4 - C4 - G3 - C4 E4 G4 - E4 - C4 -"),
+    bass:split("C3 C3 G3 G3 A2 A2 F2 F2 C3 C3 G3 G3 A2 A2 G2 G2") },
+  { // 2 2005 - A major europop
+    bpm:128, leadWave:'square', bassWave:'sawtooth', leadVol:.14, bassVol:.22,
+    lead:split("A4 C#5 E5 C#5 A4 C#5 E5 C#5 E5 C#5 A4 C#5 B4 A4 B4 C#5"),
+    bass:split("A2 A2 A2 A2 E2 E2 E2 E2 F#2 F#2 F#2 F#2 D2 D2 D2 D2") },
+  { // 3 2006 - D major driving
+    bpm:130, leadWave:'square', bassWave:'sawtooth', leadVol:.14, bassVol:.22,
+    lead:split("D5 F#5 A5 F#5 D5 F#5 A5 F#5 A5 F#5 D5 F#5 G5 F#5 D5 F#5"),
+    bass:split("D2 D2 D2 D2 A2 A2 A2 A2 B2 B2 B2 B2 G2 G2 G2 G2") },
+  { // 4 2007 - A minor cold techno
+    bpm:132, leadWave:'square', bassWave:'sawtooth', leadVol:.13, bassVol:.20,
+    lead:split("A4 - E5 - A5 - E5 - A4 - C5 - A4 - E5 - A5 - G4 - E4 -"),
+    bass:split("A2 A2 A2 A2 A2 A2 A2 A2 G2 G2 G2 G2 E2 E2 E2 E2") },
+  { // 5 attempts - D minor dramatic
+    bpm:100, leadWave:'sawtooth', bassWave:'sawtooth', leadVol:.16, bassVol:.22,
+    lead:split("D4 F4 A4 F4 D4 - A4 - C5 - A4 - F4 - D4 - A4 - F4 -"),
+    bass:split("D2 - D2 - D2 - D2 - A2 - A2 - A2 - Bb2 - Bb2 - Bb2 - A2 - A2 - A2 - A2") },
+  { // 6 legacy - C major full
+    bpm:122, leadWave:'triangle', bassWave:'sawtooth', leadVol:.20, bassVol:.22,
+    lead:split("C4 E4 G4 C5 G4 E4 C4 E4 G4 C5 A4 G4 F4 E4 D4 C4 -"),
+    bass:split("C2 C2 C2 C2 G2 G2 G2 G2 A2 A2 A2 A2 F2 F2 F2 F2") }
+];
+
+let actx=null, master=null, musicBus=null, noiseBuf=null;
+let audioReady=false, musicOn=false, schedTimer=null;
+let sceneTrackIdx=-1, step=0, nextTime=0;
+
+function initAudio(){
+  if(actx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  actx = new AC();
+  master = actx.createGain(); master.gain.value = 0.0; master.connect(actx.destination);
+  musicBus = actx.createGain(); musicBus.gain.value = 0.5; musicBus.connect(master);
+  // noise buffer for hats
+  noiseBuf = actx.createBuffer(1, actx.sampleRate*0.2, actx.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  audioReady = true;
+}
+function tone(f, time, dur, type, vol){
+  if(f<=0) return;
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,time);
+  g.gain.setValueAtTime(0.0001,time);
+  g.gain.linearRampToValueAtTime(vol,time+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+  o.connect(g); g.connect(musicBus); o.start(time); o.stop(time+dur+0.05);
+}
+function kick(time){
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.frequency.setValueAtTime(150,time); o.frequency.exponentialRampToValueAtTime(45,time+0.12);
+  g.gain.setValueAtTime(0.9,time); g.gain.exponentialRampToValueAtTime(0.001,time+0.18);
+  o.connect(g); g.connect(musicBus); o.start(time); o.stop(time+0.2);
+}
+function hat(time){
+  const s=actx.createBufferSource(); s.buffer=noiseBuf;
+  const hp=actx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7000;
+  const g=actx.createGain(); g.gain.setValueAtTime(0.22,time); g.gain.exponentialRampToValueAtTime(0.001,time+0.05);
+  s.connect(hp); hp.connect(g); g.connect(musicBus); s.start(time); s.stop(time+0.06);
+}
+function startMusicForScene(i){
+  if(!audioReady) return;
+  sceneTrackIdx = i; step = 0; nextTime = actx.currentTime + 0.06;
+  if(!schedTimer) schedTimer = setInterval(scheduler, 25);
+}
+function scheduler(){
+  if(!musicOn || !audioReady) return;
+  const t = TRACKS[sceneTrackIdx];
+  const eighth = (60/t.bpm)/2;
+  while(nextTime < actx.currentTime + 0.12){
+    const k = step % t.lead.length;
+    if(step % 2 === 0) kick(nextTime); else hat(nextTime);
+    const ln = t.lead[k]; if(ln!=='-') tone(freq(ln), nextTime, eighth*0.9, t.leadWave, t.leadVol);
+    const bn = t.bass[k]; if(bn!=='-') tone(freq(bn), nextTime, eighth*0.95, t.bassWave, t.bassVol);
+    nextTime += eighth; step++;
+  }
+}
+function enableSound(){
+  initAudio();
+  if(actx.state==='suspended') actx.resume();
+  musicOn = true;
+  master.gain.cancelScheduledValues(actx.currentTime);
+  master.gain.linearRampToValueAtTime(0.6, actx.currentTime+0.4);
+  document.getElementById('sound').textContent='🔊';
+  musicLabel.textContent = MUSIC_LABELS[scenes[idx].dataset.theme] || musicLabel.textContent;
+  startMusicForScene(idx);
+}
+function toggleSound(){
+  if(!audioReady){ enableSound(); return; }
+  musicOn = !musicOn;
+  const g = master.gain;
+  g.cancelScheduledValues(actx.currentTime);
+  g.linearRampToValueAtTime(musicOn?0.6:0.0, actx.currentTime+0.25);
+  document.getElementById('sound').textContent = musicOn?'🔊':'🔇';
+}
+document.getElementById('sound').onclick = toggleSound;
+// auto-start music + voiceover on first user gesture (autoplay policy)
+['click','keydown','touchstart'].forEach(ev=>{
+  window.addEventListener(ev, function once(){
+    if(!musicOn) enableSound();
+    if(voiceOn && voiceSupported){ try{ speechSynthesis.resume(); }catch(e){} startProgression(idx); }
+    window.removeEventListener(ev, once);
+  }, {once:true});
+});
+
+/* ---------- CONFETTI ---------- */
+(function buildConfetti(){
+  const colors=['#ffd34d','#ff1a14','#5fd0ff','#ffffff','#ffb347'];
+  for(let i=0;i<60;i++){
+    const c=document.createElement('i');
+    c.style.left=(Math.random()*100)+'%';
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2.5+Math.random()*3)+'s';
+    c.style.animationDelay=(Math.random()*3)+'s';
+    c.style.transform='rotate('+(Math.random()*360)+'deg)';
+    confetti.appendChild(c);
+  }
+})();
+
+/* ---------- VOICEOVER (Web Speech API, scene changes when speech ends) ---------- */
+const voiceSupported = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+let voiceOn = false; // диктор отключён по запросу
+let ruVoice=null, sceneEnded=false, safeguard=null;
+function loadVoices(){
+  if(!voiceSupported) return;
+  const vs = speechSynthesis.getVoices() || [];
+  ruVoice = vs.find(v=>(v.lang||'').toLowerCase().startsWith('ru'))
+         || vs.find(v=>/russian/i.test(v.name||'')) || null;
+}
+if(voiceSupported){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+function clearSubtitleTimers(){ clearInterval(subTimer); clearInterval(typeTimer); }
+function stopSpeech(){ try{ speechSynthesis.cancel(); }catch(e){} if(safeguard){clearTimeout(safeguard);safeguard=null;} }
+function setSubInstant(t){ clearInterval(typeTimer); subEl.textContent=t; }
+
+function startProgression(i){
+  clearTimeout(timer); stopSpeech(); clearSubtitleTimers();
+  if(voiceOn && voiceSupported){ speakScene(i); }
+  else { runSubs(i); tick(); if(playing) timer=setTimeout(()=>go(idx+1,false), DURATION); }
+}
+function speakScene(i){
+  sceneEnded=false;
+  const lines = SUBS[i] || [''];
+  let est=0; lines.forEach(l=> est += l.length*55 + 600);
+  bar.style.transition='none'; bar.style.width='0%';
+  requestAnimationFrame(()=>{ bar.style.transition='width '+Math.min(est,28000)+'ms linear'; bar.style.width='100%'; });
+  let k=0;
+  const step=()=>{
+    if(k>=lines.length){ finishScene(); return; }
+    setSubInstant(lines[k]);
+    const u=new SpeechSynthesisUtterance(lines[k]);
+    u.lang='ru-RU'; u.rate=1.0; u.pitch=1.0;
+    if(ruVoice) u.voice=ruVoice;
+    u.onend=()=>{ k++; step(); };
+    u.onerror=()=>{ k++; step(); };
+    try{ speechSynthesis.speak(u); }catch(e){ k++; step(); }
+  };
+  step();
+  safeguard=setTimeout(finishScene, Math.min(est,28000)+6000);
+}
+function finishScene(){
+  if(sceneEnded) return; sceneEnded=true;
+  if(safeguard){clearTimeout(safeguard);safeguard=null;}
+  if(playing) go(idx+1,false);
+}
+const voiceBtn=document.getElementById('voice');
+function setVoiceBtn(){ voiceBtn.textContent = (voiceOn&&voiceSupported)?'🗣️':'🤐'; }
+voiceBtn.onclick=()=>{
+  if(!voiceSupported){ alert('Ваш браузер не поддерживает синтез речи (Web Speech API).'); return; }
+  voiceOn=!voiceOn; setVoiceBtn();
+  if(voiceOn){ try{ if(actx&&actx.state==='suspended')actx.resume(); if(speechSynthesis.resume)speechSynthesis.resume(); }catch(e){} startProgression(idx); }
+  else { stopSpeech(); if(playing) startProgression(idx); }
+};
+setVoiceBtn();
+
+/* ---------- BOOT ---------- */
+show(0);
+</script>
+</body>
+</html>
